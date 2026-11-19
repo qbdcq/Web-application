@@ -1,6 +1,6 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<!--1 导入JDBC API -->
 <%@ page language="java" import="java.sql.*"%>
+<%@ page import="com.ncist.dao.StudentDao" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -40,49 +40,15 @@
 </head>
 <body>
   <% 
-	    request.setCharacterEncoding("utf-8");
-  		String id=request.getParameter("id");
-  		
-  		Connection conn = null;
-		ResultSet rs = null;
-		Statement stmt = null;
-	
-		String sDBDriver = "com.mysql.cj.jdbc.Driver";
-		String sConnStr = "jdbc:mysql://localhost:3306/test";
-		String username = "root";
-		String password = "3313";
-		int count = 0;
-		boolean ok= false;
-		//2 装载驱动程序
-		try {
-			Class.forName(sDBDriver);
-		} catch (ClassNotFoundException ex) {
-			System.err.println(ex.getMessage());
-		}
-		try {
-			//3 建立数据库连接
-			conn = DriverManager.getConnection(sConnStr, username, password);
-
-			//4 创建Statement对象
-
-			stmt = conn.createStatement();
-
-			//5 执行sql语句
-
-			String sql = "delete from student where id='"+id+"'";
-			int num=stmt.executeUpdate(sql);
-			if( num==1)
-				ok=true;
-		}catch(SQLException e){
-			e.printStackTrace();
-		}finally{
-			try {
-				if (stmt != null) stmt.close();
-				if (conn != null) conn.close();
-			} catch (SQLException ex) {
-				ex.printStackTrace();
-			}
-		}
+ 	request.setCharacterEncoding("utf-8");
+  	String id=request.getParameter("id");
+  	boolean ok= false;
+  	try {
+  	    StudentDao dao = new StudentDao();
+  	    ok = dao.deleteStudent(id);
+    } catch (SQLException e) {
+        e.printStackTrace();
+    }
 	%>
     
 <div class="card">

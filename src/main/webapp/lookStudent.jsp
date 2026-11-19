@@ -1,6 +1,8 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<!--1 导入JDBC API -->
 <%@ page language="java" import="java.sql.*"%>
+<%@ page import="java.util.List" %>
+<%@ page import="com.ncist.bean.Student" %>
+<%@ page import="com.ncist.dao.StudentDao" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -56,22 +58,18 @@
             background-color: #f1f5f9;
             transition: 0.2s;
         }
-        .count-info {
+        .clearfix {
+            display: flex;
+            justify-content: flex-end;
             margin-top: 25px;
+        }
+        .count-info {
             text-align: right;
             font-size: 16px;
             color: #4a5568;
             background: #eef2ff;
             padding: 12px 20px;
             border-radius: 40px;
-            display: inline-block;
-            width: auto;
-            float: right;
-        }
-        .clearfix::after {
-            content: "";
-            clear: both;
-            display: table;
         }
         @media (max-width: 768px) {
             table, thead, tbody, th, td, tr { display: block; }
@@ -89,65 +87,36 @@
             <tr><th>记录条数</th><th>学号</th><th>姓名</th><th>性别</th><th>年龄</th><th>成绩</th></tr>
         </thead>
         <tbody>
-    <% 
-	    Connection conn = null;
-		ResultSet rs = null;
-		Statement stmt = null;
-	
-		String sDBDriver = "com.mysql.cj.jdbc.Driver";
-		String sConnStr = "jdbc:mysql://localhost:3306/test";
-		String username = "root";
-		String password = "3313";
-		int count = 0;
-		//2 装载驱动程序
-		try {
-			Class.forName(sDBDriver);
-		} catch (ClassNotFoundException ex) {
-			System.err.println(ex.getMessage());
-		}
-		try {
-			//3 建立数据库连接
-			conn = DriverManager.getConnection(sConnStr, username, password);
-
-			//4 创建Statement对象
-
-			stmt = conn.createStatement();
-
-			//5 执行sql语句
-
-			String sql = "select * from student";
-			rs = stmt.executeQuery(sql);
-			if (rs != null) {
-				
-				while (rs.next()) {
-					count++;
-					String id = rs.getString("id");
-					String name = rs.getString("name");
-					String sex = rs.getString("sex");
-					int age = rs.getInt("age");
-					float grade = rs.getFloat("grade");				
-	%>
-          
+    <%
+        int count = 0;
+        String error = null;
+        List<Student> students = null;
+        try {
+            StudentDao dao = new StudentDao();
+            students = dao.getAllStudents();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            error = e.getMessage();
+        }
+    %>
+    <% if (error != null) { %>
+            <tr>
+                <td colspan="6" style="color:#e53e3e;text-align:center;font-size:18px;">数据库错误：<%=error %></td>
+            </tr>
+    <% } else { %>
+        <% for (Student stu : students) {
+               count++;
+        %>
             <tr>
                 <td data-label="记录条数"><%=count %></td>
-                <td data-label="学号"><%=id %></td>
-                <td data-label="姓名"><%=name %></td>
-                <td data-label="性别"><%=sex %></td>
-                <td data-label="年龄"><%=age %></td>
-                <td data-label="成绩"><%=grade %></td>
+                <td data-label="学号"><%=stu.getId() %></td>
+                <td data-label="姓名"><%=stu.getName() %></td>
+                <td data-label="性别"><%=stu.getSex() %></td>
+                <td data-label="年龄"><%=stu.getAge() %></td>
+                <td data-label="成绩"><%=stu.getGrade() %></td>
             </tr>
-  <%
-				}
-			}
-		}catch(SQLException e){
-			e.printStackTrace();
-			out.println("<div style='color:#e53e3e;text-align:center;font-size:18px;margin-top:20px'>数据库错误：" + e.getMessage() + "</div>");
-		}finally{
-			try { if (rs != null) rs.close(); } catch (SQLException ex) {}
-			try { if (stmt != null) stmt.close(); } catch (SQLException ex) {}
-			try { if (conn != null) conn.close(); } catch (SQLException ex) {}
-		}
-  %>
+        <% } %>
+    <% } %>
         </tbody>
     </table>
     <div class="clearfix">

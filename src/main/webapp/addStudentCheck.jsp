@@ -1,6 +1,7 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<!--1 导入JDBC API -->
 <%@ page language="java" import="java.sql.*"%>
+<%@ page import="com.ncist.bean.Student" %>
+<%@ page import="com.ncist.dao.StudentDao" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -44,55 +45,33 @@
 </head>
 <body>
  <% 
-	    request.setCharacterEncoding("utf-8");
- 		String id=request.getParameter("id");
- 		String name =request.getParameter("name");
- 		String sex=request.getParameter("sex");
- 		String strage =request.getParameter("age");
- 		String strgrade=request.getParameter("grade");
- 		int age=Integer.parseInt(strage);
- 		float grade= Float.parseFloat(strgrade);
- 		
- 		Connection conn = null;
-		Statement stmt = null;
-		String sDBDriver = "com.mysql.cj.jdbc.Driver";
-		String sConnStr = "jdbc:mysql://localhost:3306/test";
-		String username = "root";
-		String password = "3313";
-		int count = 0;
-		boolean isSuccess= false;
-		String message="";
-		//2 装载驱动程序
-		try {
-			Class.forName(sDBDriver);
-		} catch (ClassNotFoundException ex) {
-			System.err.println(ex.getMessage());
-		}
-		try {
-			//3 建立数据库连接
-			conn = DriverManager.getConnection(sConnStr, username, password);
-			//4 创建Statement对象
-			stmt = conn.createStatement();
-			//5 执行sql语句
-			String sql = "insert into student values('"+id+"','"+name+"','"+sex+"',"+age+","+grade+")";
-			System.out.println(sql);
-			int result = stmt.executeUpdate(sql);
-	        if(result == 1) {
-	            isSuccess = true;
-	            message = "✅ 添加成功！";
-	        } else {
-	            message = "❌ 添加失败，请稍后重试";
-	        }
-	    } catch(Exception e) {
-	        message = "⚠️ 错误：" + e.getMessage();
-	    } finally{
-	    	try {
-				if (stmt != null) stmt.close();
-				if (conn != null) conn.close();
-	        } catch (SQLException ex) {
-	            ex.printStackTrace();
-	        }
-	    }
+ 	request.setCharacterEncoding("utf-8");
+ 	String id=request.getParameter("id");
+ 	String name =request.getParameter("name");
+ 	String sex=request.getParameter("sex");
+ 	String strage =request.getParameter("age");
+ 	String strgrade=request.getParameter("grade");
+
+ 	boolean isSuccess= false;
+ 	String message="";
+ 	try {
+	    Student stu = new Student();
+	    stu.setId(id);
+	    stu.setName(name);
+	    stu.setSex(sex);
+	    stu.setAge(Integer.parseInt(strage));
+	    stu.setGrade(Float.parseFloat(strgrade));
+
+	    StudentDao dao = new StudentDao();
+        if (dao.addStudent(stu)) {
+            isSuccess = true;
+            message = "✅ 添加成功！";
+        } else {
+            message = "❌ 添加失败，请稍后重试";
+        }
+    } catch(Exception e) {
+        message = "⚠️ 错误：" + e.getMessage();
+    }
 	%>
 
  

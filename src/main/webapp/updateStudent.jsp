@@ -1,5 +1,8 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@ page import="java.sql.*"%>
+<%@ page language="java" import="java.sql.*"%>
+<%@ page import="java.util.List" %>
+<%@ page import="com.ncist.bean.Student" %>
+<%@ page import="com.ncist.dao.StudentDao" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -42,34 +45,33 @@
     <h2>✏️ 选择要修改的学生</h2>
     <table>
         <tr><th>学号</th><th>姓名</th><th>性别</th><th>年龄</th><th>成绩</th><th>操作</th></tr>
-        <%
-            Connection conn = null;
-            Statement stmt = null;
-            ResultSet rs = null;
-            String sDBDriver = "com.mysql.jdbc.Driver";
-            String sConnStr = "jdbc:mysql://localhost:3306/test?useUnicode=true&characterEncoding=utf-8";
-            String username = "root";
-            String password = "3313";
-            try {
-                Class.forName(sDBDriver);
-                conn = DriverManager.getConnection(sConnStr, username, password);
-                stmt = conn.createStatement();
-                rs = stmt.executeQuery("select * from student");
-                while(rs.next()) {
-                    int id = rs.getInt("id");
-                    String name = rs.getString("name");
-                    String sex = rs.getString("sex");
-                    int age = rs.getInt("age");
-                    double grade = rs.getDouble("grade");
-        %>
+    <%
+        String error = null;
+        List<Student> students = null;
+        try {
+            StudentDao dao = new StudentDao();
+            students = dao.getAllStudents();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            error = e.getMessage();
+        }
+    %>
+    <% if (error != null) { %>
         <tr>
-            <td><%=id%></td><td><%=name%></td><td><%=sex%></td><td><%=age%></td><td><%=grade%></td>
-            <td><a href="updateStudentCheck.jsp?id=<%=id%>" class="edit-link">修改</a></td>
+            <td colspan="6" style="color:#e53e3e;text-align:center;">数据库错误：<%=error %></td>
         </tr>
-        <%      }
-            } catch(Exception e) { out.println("<div style='color:red'>错误："+e+"</div>");
-            } finally { try { if(rs!=null) rs.close(); if(stmt!=null) stmt.close(); if(conn!=null) conn.close(); } catch(Exception e){} }
-        %>
+    <% } else { %>
+        <% for (Student stu : students) { %>
+        <tr>
+            <td><%=stu.getId()%></td>
+            <td><%=stu.getName()%></td>
+            <td><%=stu.getSex()%></td>
+            <td><%=stu.getAge()%></td>
+            <td><%=stu.getGrade()%></td>
+            <td><a href="updateStudentCheck.jsp?id=<%=stu.getId()%>" class="edit-link">修改</a></td>
+        </tr>
+        <% } %>
+    <% } %>
     </table>
 </div>
 </body>

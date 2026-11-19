@@ -1,6 +1,8 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<!--1 导入JDBC API -->
 <%@ page language="java" import="java.sql.*"%>
+<%@ page import="java.util.List" %>
+<%@ page import="com.ncist.bean.Student" %>
+<%@ page import="com.ncist.dao.StudentDao" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -59,70 +61,38 @@
 <div class="container">
     <h2>🗑️ 删除学生信息</h2>
     <table>
-        <tr><th>记录条数</th><th>学号</th><th>姓名</th><th>性别</th><th>年龄</th><th>体重</th><th>操作</th></tr>
-<% 
-	    Connection conn = null;
-		ResultSet rs = null;
-		Statement stmt = null;
-	
-		String sDBDriver = "com.mysql.cj.jdbc.Driver";
-		String sConnStr = "jdbc:mysql://localhost:3306/test";
-		String username = "root";
-		String password = "3313";
-		int count = 0;
-		//2 装载驱动程序
-		try {
-			Class.forName(sDBDriver);
-		} catch (ClassNotFoundException ex) {
-			System.err.println(ex.getMessage());
-		}
-		try {
-			//3 建立数据库连接
-			conn = DriverManager.getConnection(sConnStr, username, password);
-
-			//4 创建Statement对象
-
-			stmt = conn.createStatement();
-
-			//5 执行sql语句
-
-			String sql = "select * from student";
-			rs = stmt.executeQuery(sql);
-			if (rs != null) {
-				
-				while (rs.next()) {
-					count++;
-					String id = rs.getString("id");
-					String name = rs.getString("name");
-					String sex = rs.getString("sex");
-					int age = rs.getInt("age");
-					float grade = rs.getFloat("grade");				
-	%>    
-        
+        <tr><th>记录条数</th><th>学号</th><th>姓名</th><th>性别</th><th>年龄</th><th>成绩</th><th>操作</th></tr>
+    <%
+        int count = 0;
+        String error = null;
+        List<Student> students = null;
+        try {
+            StudentDao dao = new StudentDao();
+            students = dao.getAllStudents();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            error = e.getMessage();
+        }
+    %>
+    <% if (error != null) { %>
+        <tr>
+            <td colspan="7" style="color:#e53e3e;text-align:center;">数据库错误：<%=error %></td>
+        </tr>
+    <% } else { %>
+        <% for (Student stu : students) {
+               count++;
+        %>
         <tr>
             <td><%=count %></td>
-            <td><%=id %></td>
-            <td><%=name %></td>
-            <td><%=sex %></td>
-            <td><%=age %></td>
-            <td><%=grade %></td>
-            <td><a href="doDeleteStudent.jsp?id=<%=id %>" class="delete-link" onclick="return confirm('确认删除学号为 <%=id %>的学生吗？')">删除</a></td>
+            <td><%=stu.getId() %></td>
+            <td><%=stu.getName() %></td>
+            <td><%=stu.getSex() %></td>
+            <td><%=stu.getAge() %></td>
+            <td><%=stu.getGrade() %></td>
+            <td><a href="doDeleteStudent.jsp?id=<%=stu.getId() %>" class="delete-link" onclick="return confirm('确认删除学号为 <%=stu.getId() %>的学生吗？')">删除</a></td>
         </tr>
-   <%
-				}
-			}
-		}catch(SQLException e){
-			e.printStackTrace();
-		}finally{
-			try {
-				if (rs != null) rs.close();
-				if (stmt != null) stmt.close();
-				if (conn != null) conn.close();
-			} catch (SQLException ex) {
-				ex.printStackTrace();
-			}
-		}
-  %>       
+        <% } %>
+    <% } %>
     </table>
     <div class="count-info">📌 当前共 <strong><%=count %></strong> 条记录，点击删除将永久移除。</div>
 </div>
