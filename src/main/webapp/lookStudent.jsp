@@ -2,7 +2,6 @@
 <%@ page language="java" import="java.sql.*"%>
 <%@ page import="java.util.List" %>
 <%@ page import="com.ncist.bean.Student" %>
-<%@ page import="com.ncist.dao.StudentDao" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -89,15 +88,11 @@
         <tbody>
     <%
         int count = 0;
-        String error = null;
-        List<Student> students = null;
-        try {
-            StudentDao dao = new StudentDao();
-            students = dao.getAllStudents();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            error = e.getMessage();
+        List<Student> students = (List<Student>) request.getAttribute("students");
+        if (students == null) {
+            students = new java.util.ArrayList<Student>();
         }
+        String error = (String) request.getAttribute("error");
     %>
     <% if (error != null) { %>
             <tr>

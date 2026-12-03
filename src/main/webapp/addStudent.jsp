@@ -92,7 +92,11 @@
 <body>
     <div class="card">
         <h3>➕ 添加学生信息</h3>
-        <form action="addStudentCheck.jsp" method="post">
+        <% if (request.getAttribute("message") != null) { %>
+            <div style="color:#e53e3e;text-align:center;background:#fff5f5;padding:10px;border-radius:12px;margin-bottom:15px;"><%=request.getAttribute("message") %></div>
+        <% } %>
+        <form action="student" method="post">
+            <input type="hidden" name="action" value="add">
             <div class="form-group">
                 <label>学号</label>
                 <input type="text" name="id" placeholder="请输入学号" required>

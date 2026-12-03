@@ -2,7 +2,6 @@
 <%@ page language="java" import="java.sql.*"%>
 <%@ page import="java.util.List" %>
 <%@ page import="com.ncist.bean.Student" %>
-<%@ page import="com.ncist.dao.StudentDao" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -47,14 +46,11 @@
         <tr><th>学号</th><th>姓名</th><th>性别</th><th>年龄</th><th>成绩</th><th>操作</th></tr>
     <%
         String error = null;
-        List<Student> students = null;
-        try {
-            StudentDao dao = new StudentDao();
-            students = dao.getAllStudents();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            error = e.getMessage();
+        List<Student> students = (List<Student>) request.getAttribute("students");
+        if (students == null) {
+            students = new java.util.ArrayList<Student>();
         }
+        error = (String) request.getAttribute("error");
     %>
     <% if (error != null) { %>
         <tr>
@@ -68,7 +64,7 @@
             <td><%=stu.getSex()%></td>
             <td><%=stu.getAge()%></td>
             <td><%=stu.getGrade()%></td>
-            <td><a href="updateStudentCheck.jsp?id=<%=stu.getId()%>" class="edit-link">修改</a></td>
+            <td><a href="student?action=editForm&id=<%=stu.getId()%>" class="edit-link">修改</a></td>
         </tr>
         <% } %>
     <% } %>

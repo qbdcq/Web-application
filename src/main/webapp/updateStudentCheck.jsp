@@ -1,7 +1,6 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@ page language="java" import="java.sql.*"%>
 <%@ page import="com.ncist.bean.Student" %>
-<%@ page import="com.ncist.dao.StudentDao" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -60,24 +59,22 @@
     <h2>✏️ 修改学生信息</h2>
     <%
         String id = request.getParameter("id");
-        Student stu = null;
-        String error = null;
-        try {
-            StudentDao dao = new StudentDao();
-            stu = dao.getStudentById(id);
-        } catch (SQLException e) {
-            e.printStackTrace();
-            error = e.getMessage();
-        }
+        Student stu = (Student) request.getAttribute("stu");
+        String error = (String) request.getAttribute("error");
+        String message = (String) request.getAttribute("message");
         if (stu == null) {
     %>
         <div class="msg"><%= error != null ? "数据库错误：" + error : "未找到学号为 " + id + " 的学生！" %></div>
-        <p style="text-align:center;"><a href="updateStudent.jsp" class="save-btn">返回列表</a></p>
+        <p style="text-align:center;"><a href="student?action=updateForm" class="save-btn">返回列表</a></p>
     <%
         } else {
     %>
-    <form action="doUpdateStudent.jsp" method="post">
+    <form action="student" method="post">
+        <input type="hidden" name="action" value="update">
         <input type="hidden" name="id" value="<%=stu.getId()%>">
+        <% if (message != null) { %>
+        <div class="msg"><%=message %></div>
+        <% } %>
         <table>
             <tr><td><label>学号</label></td><td><input type="text" value="<%=stu.getId()%>" readonly></td></tr>
             <tr><td><label>姓名</label></td><td><input type="text" name="name" value="<%=stu.getName()%>" required></td></tr>

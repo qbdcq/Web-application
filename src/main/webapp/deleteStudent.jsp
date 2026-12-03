@@ -2,7 +2,6 @@
 <%@ page language="java" import="java.sql.*"%>
 <%@ page import="java.util.List" %>
 <%@ page import="com.ncist.bean.Student" %>
-<%@ page import="com.ncist.dao.StudentDao" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -64,15 +63,11 @@
         <tr><th>记录条数</th><th>学号</th><th>姓名</th><th>性别</th><th>年龄</th><th>成绩</th><th>操作</th></tr>
     <%
         int count = 0;
-        String error = null;
-        List<Student> students = null;
-        try {
-            StudentDao dao = new StudentDao();
-            students = dao.getAllStudents();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            error = e.getMessage();
+        List<Student> students = (List<Student>) request.getAttribute("students");
+        if (students == null) {
+            students = new java.util.ArrayList<Student>();
         }
+        String error = (String) request.getAttribute("error");
     %>
     <% if (error != null) { %>
         <tr>
@@ -89,7 +84,7 @@
             <td><%=stu.getSex() %></td>
             <td><%=stu.getAge() %></td>
             <td><%=stu.getGrade() %></td>
-            <td><a href="doDeleteStudent.jsp?id=<%=stu.getId() %>" class="delete-link" onclick="return confirm('确认删除学号为 <%=stu.getId() %>的学生吗？')">删除</a></td>
+            <td><a href="student?action=delete&id=<%=stu.getId() %>" class="delete-link" onclick="return confirm('确认删除学号为 <%=stu.getId() %>的学生吗？')">删除</a></td>
         </tr>
         <% } %>
     <% } %>

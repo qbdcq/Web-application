@@ -50,22 +50,22 @@
     <body>
         <div class="nav-container">
             <div class="nav-item">
-                <a href="lookStudent.jsp" target="main">
+                <a href="student?action=list" target="main">
                     <span class="icon">🔍</span> 学生信息查询
                 </a>
             </div>
             <div class="nav-item">
-                <a href="addStudent.jsp" target="main">
+                <a href="student?action=addForm" target="main">
                     <span class="icon">➕</span> 学生信息添加
                 </a>
             </div>
             <div class="nav-item">
-                <a href="deleteStudent.jsp" target="main">
+                <a href="student?action=deleteForm" target="main">
                     <span class="icon">❌</span> 学生信息删除
                 </a>
             </div>
             <div class="nav-item">
-                <a href="updateStudent.jsp" target="main">
+                <a href="student?action=updateForm" target="main">
                     <span class="icon">✏️</span> 学生信息修改
                 </a>
             </div>
