@@ -8,6 +8,6 @@
     <display-name>Web应用程序开发</display-name>
 
     <welcome-file-list>
-        <welcome-file>stuAdmin.jsp</welcome-file>
+        <welcome-file>login.jsp</welcome-file>
     </welcome-file-list>
 </web-app>
